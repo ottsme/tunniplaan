@@ -97,6 +97,14 @@ function holidayText(tt, now) {
       return `Vaheaeg! Kool algab ${WD_SHORT[back.getDay()]}, ${back.getDate()}.${back.getMonth() + 1}.`;
     }
     const days = Math.round((start - today) / 86400000);
+    // Last school day: today is Mon–Fri and only weekend days remain before the holiday.
+    const isWeekday = d => d.getDay() >= 1 && d.getDay() <= 5;
+    let schoolDaysLeft = 0;
+    for (let d = new Date(today), i = 1; i < days; i++) {
+      d.setDate(d.getDate() + 1);
+      if (isWeekday(d)) schoolDaysLeft++;
+    }
+    if (isWeekday(today) && schoolDaysLeft === 0) return 'Täna on viimane koolipäev!';
     return days === 1 ? 'Homme algab vaheaeg!' : `Vaheajani ${days} päeva`;
   }
   return '';
