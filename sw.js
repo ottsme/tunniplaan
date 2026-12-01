@@ -1,6 +1,8 @@
-// Network first, cache as fallback: updates to timetable.json arrive
-// whenever the phone is online, and the app still works offline.
-const CACHE = 'tunniplaan-7b-v4';
+// Network first, cache as fallback: updates arrive whenever the phone is
+// online, and the app still works offline. 'no-cache' makes the browser ask
+// the server every time instead of using its own HTTP cache (GitHub Pages
+// allows caching for 10 minutes), so new versions show up right away.
+const CACHE = 'tunniplaan-7b-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -29,7 +31,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   event.respondWith(
-    fetch(req)
+    fetch(req.url, { cache: 'no-cache' })
       .then(res => {
         if (res.ok) {
           const copy = res.clone();

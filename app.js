@@ -459,7 +459,7 @@ async function init() {
   setInterval(() => { if (!showSettings && !drag && !animating) { checkNewDay(); render(); } }, 30000);
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 }
 
