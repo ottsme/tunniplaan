@@ -38,6 +38,39 @@ let viewDay = 0;        // 0..4 (Mon..Fri)
 let forcedWeek = false; // week view opened with the button
 let showSettings = false;
 let lastDateKey = '';
+let drag = null;        // active swipe gesture
+let animating = false;  // day-change animation running
+
+const WD_SHORT = ['P', 'E', 'T', 'K', 'N', 'R', 'L']; // by Date.getDay()
+
+/* ---------- Seasonal header decoration (static, faint) ---------- */
+const SEASON_SHAPES = {
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/><path d="M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 10.3l3.4.9-.9 3.4M21 13.7l-3.4-.9.9-3.4M5.5 4.3l.9 3.4-3.4.9M18.5 19.7l-.9-3.4 3.4-.9"/>',
+  flower: '<circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="6" r="3.5"/><circle cx="17.7" cy="10.1" r="3.5"/><circle cx="15.5" cy="16.9" r="3.5"/><circle cx="8.5" cy="16.9" r="3.5"/><circle cx="6.3" cy="10.1" r="3.5"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>'
+};
+/* x, y, scale, rotation inside a 240x140 box anchored to the header's right edge */
+const SEASON_LAYOUT = [
+  [196, 8, 2.0, 10], [150, 58, 1.2, -20], [206, 84, 1.4, 30],
+  [112, 14, 0.9, 45], [96, 92, 1.0, -10], [160, 112, 0.8, 15]
+];
+function seasonFor(now) {
+  const m = now.getMonth();
+  if (m === 11 || m <= 1) return ['snow'];
+  if (m <= 4) return ['flower', 'leaf'];
+  if (m <= 7) return ['sun'];
+  return ['leaf'];
+}
+function seasonSvg(now) {
+  const kinds = seasonFor(now);
+  const items = (kinds[0] === 'sun' ? SEASON_LAYOUT.slice(0, 1) : SEASON_LAYOUT).map((p, i) => {
+    const [x, y, s, r] = p;
+    return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${r} 12 12)">${SEASON_SHAPES[kinds[i % kinds.length]]}</g>`;
+  }).join('');
+  return `<svg class="season" viewBox="0 0 260 150" preserveAspectRatio="xMaxYMin slice" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${items}</svg>`;
+}
+function isFlagDay(now) { return now.getMonth() === 1 && now.getDate() === 24; }
 
 /* ---------- Pure helpers (also used by tests) ---------- */
 function esc(s) {
@@ -46,6 +79,27 @@ function esc(s) {
 function toMin(hm) { const [h, m] = hm.split(':').map(Number); return h * 60 + m; }
 function svg(paths, cls, size) {
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+
+/* Text for the bottom bar: days until the next holiday, or when school starts again. */
+function holidayText(tt, now) {
+  if (!tt.holidays) return '';
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (const h of tt.holidays) {
+    const start = parseDate(h.start), end = parseDate(h.end);
+    if (today > end) continue;
+    if (today >= start) {
+      const back = new Date(end);
+      back.setDate(back.getDate() + 1);
+      while (back.getDay() === 0 || back.getDay() === 6) back.setDate(back.getDate() + 1);
+      return `Vaheaeg! Kool algab ${WD_SHORT[back.getDay()]}, ${back.getDate()}.${back.getMonth() + 1}.`;
+    }
+    const days = Math.round((start - today) / 86400000);
+    return days === 1 ? 'Homme algab vaheaeg!' : `Vaheajani ${days} päeva`;
+  }
+  return '';
 }
 
 /* Monday of the school week to show. On Sat/Sun this is next Monday. */
@@ -178,8 +232,10 @@ function renderDay() {
     }).join('');
   }
 
+  const holiday = holidayText(TT, now);
   return `
-  <header class="top">
+  <header class="top${isFlagDay(now) ? ' flag' : ''}">
+    ${seasonSvg(now)}
     <div class="top-row">
       <h1>${DAY_NAMES[viewDay]}, ${date.getDate()}.${date.getMonth() + 1}.</h1>
       <button class="icon-btn" data-action="week" aria-label="Nädala vaade">${svg(ICON_GRID, '', 22)}</button>
@@ -189,14 +245,20 @@ function renderDay() {
   </header>
   <main class="day" id="swipe">
     ${expiredBanner(now)}
-    ${body}
-    <footer class="foot">Kehtib kuni ${fmtDate(new Date(TT.validTo + 'T12:00:00'))}</footer>
-  </main>`;
+    <div class="daylist" id="daylist">${body}</div>
+  </main>
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <span class="holiday">${esc(holiday)}</span>
+      <span class="valid">Kehtib kuni ${fmtDate(new Date(TT.validTo + 'T12:00:00'))}</span>
+    </div>
+  </footer>`;
 }
 
 function renderWeek() {
   const now = new Date();
   const tIdx = todayIndex(now);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
   let cells = '<div></div>';
   DAY_KEYS.forEach((k, i) => {
     cells += `<div class="w-head${i === tIdx ? ' today' : ''}">${DAY_NAMES[i]}</div>`;
@@ -211,7 +273,9 @@ function renderWeek() {
       const l = TT.lunch[k];
       const shifted = l && l.lesson === p.n
         ? `<span class="w-shift">${esc(l.lessonStart)}</span>` : '';
-      cells += `<div class="w-cell" style="background:${esc(subj.color)}"><span class="w-abbr">${esc(e.s)}</span>${shifted}<span class="w-room">${esc(e.r)}</span></div>`;
+      const [st, en] = slotTimes(TT, di, si);
+      const isNow = di === tIdx && nowMin >= toMin(st) && nowMin < toMin(en);
+      cells += `<div class="w-cell${isNow ? ' now' : ''}" style="background:${esc(subj.color)}"><span class="w-abbr">${esc(e.s)}</span>${shifted}<span class="w-room">${esc(e.r)}</span></div>`;
     });
   });
   const back = forcedWeek
@@ -259,7 +323,7 @@ function renderSettings() {
 /* ---------- Events ---------- */
 function onClick(ev) {
   const tab = ev.target.closest('[data-day]');
-  if (tab) { viewDay = Number(tab.dataset.day); render(); return; }
+  if (tab) { goToDay(Number(tab.dataset.day)); return; }
   const btn = ev.target.closest('[data-action]');
   if (!btn) return;
   const a = btn.dataset.action;
@@ -287,25 +351,71 @@ function onSubmit(ev) {
   render();
 }
 
-/* Swipe left/right between days (ignores swipes starting at the screen edges,
-   which phones use for the system back gesture). */
-let touchX = null, touchY = null;
-function onTouchStart(ev) {
-  if (currentMode() !== 'day') { touchX = null; return; }
-  const t = ev.touches[0];
-  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) { touchX = null; return; }
-  touchX = t.clientX; touchY = t.clientY;
+/* ---------- Day switching with animation ---------- */
+const reduceMotion = typeof window !== 'undefined'
+  ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+const SLIDE_MS = 200;
+
+function dayList() { return document.getElementById('daylist'); }
+function setX(el, px, animate) {
+  el.style.transition = animate ? `transform ${SLIDE_MS}ms ease-out` : 'none';
+  el.style.transform = px ? `translateX(${px}px)` : '';
 }
-function onTouchEnd(ev) {
-  if (touchX === null) return;
-  const t = ev.changedTouches[0];
-  const dx = t.clientX - touchX, dy = t.clientY - touchY;
-  touchX = null;
-  if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  if (dx < 0 && viewDay < 4) viewDay++;
-  else if (dx > 0 && viewDay > 0) viewDay--;
-  else return;
-  render();
+
+/* Slide the current day out, render the new day and slide it in from the other side. */
+function goToDay(newDay) {
+  if (animating || newDay === viewDay || newDay < 0 || newDay > 4) return;
+  const el = dayList();
+  if (!el || (reduceMotion && reduceMotion.matches)) { viewDay = newDay; render(); return; }
+  const dir = newDay > viewDay ? 1 : -1;   // 1 = forward: content leaves to the left
+  const w = el.offsetWidth + 32;
+  animating = true;
+  setX(el, -dir * w, true);
+  setTimeout(() => {
+    viewDay = newDay;
+    render();
+    const n = dayList();
+    if (!n) { animating = false; return; }
+    setX(n, dir * w, false);
+    void n.offsetWidth;                    // apply the start position before animating
+    setX(n, 0, true);
+    setTimeout(() => { animating = false; n.style.transition = ''; }, SLIDE_MS + 30);
+  }, SLIDE_MS);
+}
+
+/* Swipe: the list follows the finger; release past 60 px changes the day.
+   Swipes starting at the screen edges are ignored (system back gesture). */
+function onTouchStart(ev) {
+  drag = null;
+  if (currentMode() !== 'day' || animating || !ev.target.closest('#swipe')) return;
+  const t = ev.touches[0];
+  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  drag = { x: t.clientX, y: t.clientY, dx: 0, dir: null };
+}
+function onTouchMove(ev) {
+  if (!drag) return;
+  const t = ev.touches[0];
+  const dx = t.clientX - drag.x, dy = t.clientY - drag.y;
+  if (drag.dir === null) {
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    drag.dir = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+  }
+  if (drag.dir !== 'h') return;
+  drag.dx = dx;
+  const el = dayList();
+  if (!el || (reduceMotion && reduceMotion.matches)) return;
+  const atEnd = (dx > 0 && viewDay === 0) || (dx < 0 && viewDay === 4);
+  setX(el, atEnd ? dx * 0.3 : dx, false);  // resist at Monday/Friday
+}
+function onTouchEnd() {
+  if (!drag) return;
+  const d = drag;
+  drag = null;
+  if (d.dir !== 'h') return;
+  const target = d.dx < 0 ? viewDay + 1 : viewDay - 1;
+  if (Math.abs(d.dx) >= 60 && target >= 0 && target <= 4) { goToDay(target); return; }
+  const el = dayList();
+  if (el) setX(el, 0, true);                // spring back
 }
 
 /* When the app is reopened on a new day, jump to that day. */
@@ -330,13 +440,15 @@ async function init() {
   document.addEventListener('click', onClick);
   document.addEventListener('submit', onSubmit);
   document.addEventListener('touchstart', onTouchStart, { passive: true });
+  document.addEventListener('touchmove', onTouchMove, { passive: true });
   document.addEventListener('touchend', onTouchEnd, { passive: true });
+  document.addEventListener('touchcancel', onTouchEnd, { passive: true });
   landscapeQuery.addEventListener('change', () => { forcedWeek = false; render(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') { checkNewDay(); if (!showSettings) render(); }
   });
   // Refresh the "PRAEGU" highlight every 30 s (not while editing settings).
-  setInterval(() => { if (!showSettings) { checkNewDay(); render(); } }, 30000);
+  setInterval(() => { if (!showSettings && !drag && !animating) { checkNewDay(); render(); } }, 30000);
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -345,5 +457,5 @@ async function init() {
 
 if (typeof document !== 'undefined') init();
 if (typeof module !== 'undefined') {
-  module.exports = { buildDayRows, slotTimes, isVisible, schoolWeekStart, todayIndex, defaultDay };
+  module.exports = { holidayText, seasonFor, buildDayRows, slotTimes, isVisible, schoolWeekStart, todayIndex, defaultDay };
 }
