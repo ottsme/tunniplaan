@@ -2,6 +2,7 @@
   "title": "7B tunniplaan",
   "validFrom": "2026-11-02",
   "validTo": "2026-12-18",
+  "reminderDays": 5,
 
   "holidays": [
     { "start": "2026-10-26", "end": "2026-11-01" },

@@ -2,7 +2,7 @@
 // online, and the app still works offline. 'no-cache' makes the browser ask
 // the server every time instead of using its own HTTP cache (GitHub Pages
 // allows caching for 10 minutes), so new versions show up right away.
-const CACHE = 'tunniplaan-7b-v5';
+const CACHE = 'tunniplaan-7b-v6';
 const ASSETS = [
   './',
   './index.html',

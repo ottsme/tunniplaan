@@ -81,6 +81,14 @@ function svg(paths, cls, size) {
   return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }
 
+/* True from `reminderDays` days before validTo onwards: the "Kehtib kuni" text starts to pulse. */
+function reminderActive(tt, now) {
+  const days = tt.reminderDays ?? 5;
+  const from = parseDate(tt.validTo);
+  from.setDate(from.getDate() - days);
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate()) >= from;
+}
+
 function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
 
 /* Text for the bottom bar: days until the next holiday, or when school starts again. */
@@ -258,7 +266,7 @@ function renderDay() {
   <footer class="bottom-bar">
     <div class="bottom-inner">
       <span class="holiday">${esc(holiday)}</span>
-      <span class="valid">Kehtib kuni ${fmtDate(new Date(TT.validTo + 'T12:00:00'))}</span>
+      <span class="valid${reminderActive(TT, now) ? ' breathe' : ''}" style="animation-delay:-${(Date.now() % 2400) / 1000}s">Kehtib kuni ${fmtDate(new Date(TT.validTo + 'T12:00:00'))}</span>
     </div>
   </footer>`;
 }
@@ -465,5 +473,5 @@ async function init() {
 
 if (typeof document !== 'undefined') init();
 if (typeof module !== 'undefined') {
-  module.exports = { holidayText, seasonFor, buildDayRows, slotTimes, isVisible, schoolWeekStart, todayIndex, defaultDay };
+  module.exports = { reminderActive, holidayText, seasonFor, buildDayRows, slotTimes, isVisible, schoolWeekStart, todayIndex, defaultDay };
 }

@@ -100,6 +100,13 @@ body[data-mode="week"] #app { max-width: none; }
 .bottom-inner { max-width: 528px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .holiday { font-size: 16px; font-weight: 700; }
 .valid { font-size: 12px; font-weight: 500; opacity: 0.88; white-space: nowrap; }
+/* Reminder: the timetable is about to expire. Gentle 2.4 s "breathing" pulse.
+   animation-delay is set from the clock so re-renders don't restart the pulse. */
+.valid.breathe { font-weight: 800; font-size: 13px; animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) {
+  .valid.breathe { animation: none; opacity: 1; background: #fff; color: var(--accent); padding: 3px 8px; border-radius: 6px; }
+}
 .banner { background: #fff3cd; border: 1px solid #e0c060; color: #4a3800; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
 
 /* ---------- Week view (landscape) ---------- */
