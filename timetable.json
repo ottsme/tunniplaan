@@ -1,0 +1,284 @@
+{
+  "title": "7B tunniplaan",
+  "validFrom": "2027-01-04",
+  "validTo": "2027-01-15",
+  "reminderDays": 5,
+  "holidays": [
+    {
+      "start": "2026-10-26",
+      "end": "2026-11-01"
+    },
+    {
+      "start": "2026-12-21",
+      "end": "2027-01-03"
+    },
+    {
+      "start": "2027-02-22",
+      "end": "2027-02-28"
+    },
+    {
+      "start": "2027-04-12",
+      "end": "2027-04-18"
+    },
+    {
+      "start": "2027-06-09",
+      "end": "2027-08-31"
+    }
+  ],
+  "periods": [
+    {
+      "n": 1,
+      "start": "8:00",
+      "end": "8:45"
+    },
+    {
+      "n": 2,
+      "start": "9:00",
+      "end": "9:45"
+    },
+    {
+      "n": 3,
+      "start": "10:00",
+      "end": "10:45"
+    },
+    {
+      "n": 4,
+      "start": "11:00",
+      "end": "11:45"
+    },
+    {
+      "n": 5,
+      "start": "12:00",
+      "end": "12:45"
+    },
+    {
+      "n": 6,
+      "start": "13:00",
+      "end": "13:45"
+    },
+    {
+      "n": 7,
+      "start": "14:00",
+      "end": "14:45"
+    },
+    {
+      "n": 8,
+      "start": "15:00",
+      "end": "15:45"
+    },
+    {
+      "n": 9,
+      "start": "15:55",
+      "end": "16:40"
+    }
+  ],
+  "lunch": {
+    "E": {
+      "from": "10:45",
+      "to": "11:15",
+      "lesson": 4,
+      "lessonStart": "11:15",
+      "lessonEnd": "12:00"
+    },
+    "T": {
+      "from": "9:45",
+      "to": "10:15",
+      "lesson": 3,
+      "lessonStart": "10:15",
+      "lessonEnd": "11:00"
+    },
+    "K": {
+      "from": "11:45",
+      "to": "12:15",
+      "lesson": 5,
+      "lessonStart": "12:15",
+      "lessonEnd": "13:00"
+    },
+    "N": {
+      "from": "12:45",
+      "to": "13:15",
+      "lesson": 6,
+      "lessonStart": "13:15",
+      "lessonEnd": "14:00"
+    },
+    "R": {
+      "from": "11:45",
+      "to": "12:15",
+      "lesson": 5,
+      "lessonStart": "12:15",
+      "lessonEnd": "13:00"
+    }
+  },
+  "groups": [
+    {
+      "id": "b",
+      "label": "Teine võõrkeel",
+      "options": [
+        "VK",
+        "PK",
+        "SK"
+      ]
+    },
+    {
+      "id": "k6",
+      "label": "Kolmapäev, 6. tund",
+      "options": [
+        "CON",
+        "BrAmK"
+      ]
+    },
+    {
+      "id": "k7",
+      "label": "Kolmapäev, 7.–8. tund",
+      "options": [
+        "TE",
+        "KT"
+      ]
+    }
+  ],
+  "optional": [
+    {
+      "id": "lak",
+      "label": "Käin lastekooris (LAK, E 1. tund)"
+    }
+  ],
+  "subjects": {
+    "MA": {
+      "color": "#c1ff80",
+      "icon": "math"
+    },
+    "IK": {
+      "color": "#fec1c0",
+      "icon": "lang"
+    },
+    "VK": {
+      "color": "#ffffc1",
+      "icon": "lang"
+    },
+    "PK": {
+      "color": "#fe8081",
+      "icon": "lang"
+    },
+    "SK": {
+      "color": "#f4f478",
+      "icon": "lang"
+    },
+    "EK": {
+      "color": "#80c0fe",
+      "icon": "pen"
+    },
+    "KI": {
+      "color": "#80c0fe",
+      "icon": "book"
+    },
+    "GE": {
+      "color": "#e0dac2",
+      "icon": "globe"
+    },
+    "LO": {
+      "color": "#80c0c0",
+      "icon": "leaf"
+    },
+    "BI": {
+      "color": "#c0c080",
+      "icon": "cell"
+    },
+    "AJ": {
+      "color": "#c180ff",
+      "icon": "hour"
+    },
+    "KU": {
+      "color": "#f4de95",
+      "icon": "brush"
+    },
+    "MU": {
+      "color": "#e0e0e0",
+      "icon": "music"
+    },
+    "LAK": {
+      "color": "#e0e0e0",
+      "icon": "music"
+    },
+    "KK": {
+      "color": "#c0c0c0",
+      "icon": "ball"
+    },
+    "TE": {
+      "color": "#d7c7a5",
+      "icon": "wrench"
+    },
+    "KT": {
+      "color": "#d7c7a5",
+      "icon": "scissors"
+    },
+    "CON": {
+      "color": "#ffc0df",
+      "icon": "chat"
+    },
+    "BrAmK": {
+      "color": "#ffc0df",
+      "icon": "book"
+    },
+    "KLJ": {
+      "color": "#d3ffde",
+      "icon": "people"
+    }
+  },
+  "days": {
+    "E": [
+      [{"s": "LAK", "g": "lak"}],
+      [{"s": "GE"}],
+      [{"s": "IK"}],
+      [{"s": "AJ"}],
+      [{"s": "LO"}],
+      [{"s": "KU"}],
+      [],
+      [],
+      []
+    ],
+    "T": [
+      [{"s": "VK", "g": "b:VK"}, {"s": "PK", "g": "b:PK"}],
+      [{"s": "VK", "g": "b:VK"}, {"s": "PK", "g": "b:PK"}, {"s": "SK", "g": "b:SK"}],
+      [{"s": "MA"}],
+      [{"s": "KU"}],
+      [{"s": "BI"}],
+      [],
+      [],
+      [],
+      []
+    ],
+    "K": [
+      [],
+      [{"s": "MA"}],
+      [{"s": "IK"}],
+      [{"s": "EK"}],
+      [{"s": "AJ"}],
+      [{"s": "CON", "g": "k6:CON"}, {"s": "BrAmK", "g": "k6:BrAmK"}],
+      [{"s": "TE", "g": "k7:TE"}, {"s": "KT", "g": "k7:KT"}],
+      [{"s": "TE", "g": "k7:TE"}, {"s": "KT", "g": "k7:KT"}],
+      []
+    ],
+    "N": [
+      [],
+      [{"s": "SK", "g": "b:SK"}],
+      [{"s": "MA"}],
+      [{"s": "IK"}],
+      [{"s": "LO"}],
+      [{"s": "KI"}],
+      [{"s": "EK"}],
+      [{"s": "KK"}],
+      [{"s": "KK"}]
+    ],
+    "R": [
+      [{"s": "VK", "g": "b:VK"}, {"s": "SK", "g": "b:SK"}, {"s": "PK", "g": "b:PK"}],
+      [{"s": "MU"}],
+      [{"s": "EK"}],
+      [{"s": "GE"}],
+      [{"s": "KI"}],
+      [{"s": "MA"}],
+      [{"s": "KLJ"}],
+      [],
+      []
+    ]
+  }
+}
