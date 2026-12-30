@@ -56,7 +56,12 @@ body[data-mode="week"] #app { max-width: none; }
 
 /* ---------- Day view ---------- */
 .day { padding: 14px 16px calc(84px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; flex: 1; touch-action: pan-y; overflow-x: hidden; }
-.daylist { display: flex; flex-direction: column; gap: 10px; will-change: transform; }
+.daylist { position: relative; display: flex; flex-direction: column; gap: 10px; will-change: transform; }
+.now-marker {
+  position: absolute; width: 0; height: 0; transform: translateY(-50%); pointer-events: none; z-index: 1;
+  border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 10px solid var(--accent);
+}
+.now-marker[hidden] { display: none; }
 .row { display: flex; gap: 12px; align-items: stretch; }
 .time { width: 62px; flex: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; }
 .t-start { font-size: 21px; font-weight: 800; }
