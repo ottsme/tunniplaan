@@ -58,8 +58,12 @@ body[data-mode="week"] #app { max-width: none; }
 .day { padding: 14px 16px calc(84px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; flex: 1; touch-action: pan-y; overflow-x: hidden; }
 .daylist { position: relative; display: flex; flex-direction: column; gap: 10px; will-change: transform; }
 .now-marker {
-  position: absolute; width: 0; height: 0; transform: translateY(-50%); pointer-events: none; z-index: 1;
-  border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 10px solid var(--accent);
+  position: absolute; right: 0; height: 2px; margin-top: -1px;
+  background: var(--accent); pointer-events: none; z-index: 1;
+}
+.now-marker::before {
+  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 10px solid var(--accent);
 }
 .now-marker[hidden] { display: none; }
 .row { display: flex; gap: 12px; align-items: stretch; }
@@ -105,12 +109,10 @@ body[data-mode="week"] #app { max-width: none; }
 }
 .row.lunch .badge { margin-left: auto; }
 
-/* Free period: thin dashed row */
-.row.free .t-start, .row.free .t-end { font-size: 13px; color: var(--muted); font-weight: 600; }
-.row.free .card {
-  min-height: 30px; padding: 4px 14px; box-shadow: none; background: transparent;
-  border: 2px dashed #d6d2cc; color: var(--muted); font-size: 13px; font-weight: 600;
-}
+/* Free period: looks like a lesson card, but empty */
+.row.free .card { background: #ffffff; border: 2px dashed #d6d2cc; box-shadow: none; }
+.row.free .abbr { color: var(--muted); }
+.row.free.now .card { border: 2px dashed var(--accent); outline: 3px solid var(--accent); }
 
 .empty { padding: 40px 16px; text-align: center; color: var(--muted); font-size: 17px; }
 /* Bottom overlay bar (same style as the header) */

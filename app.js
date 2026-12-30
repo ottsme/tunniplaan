@@ -194,37 +194,37 @@ function render() {
   document.body.dataset.mode = mode;
   if (mode === 'settings') app.innerHTML = renderSettings();
   else if (mode === 'week') app.innerHTML = renderWeek();
-  else { app.innerHTML = renderDay(); placeMarker(false); }
+  else { app.innerHTML = renderDay(); placeMarker(); }
 }
 
-/* ---------- "Now" triangle ----------
-   Moves down along the current card during a lesson and sits between two
-   cards during a break. Only on today's view and during the school day. */
-function placeMarker(animate) {
+/* ---------- "Now" marker ----------
+   A triangle with a thin red line, shown on today's view only when no row is
+   running: before the first lesson, in a break between two rows, and after
+   the last lesson. During a lesson, lunch or free period the row itself is
+   highlighted instead. */
+function placeMarker() {
   const marker = document.getElementById('now-marker');
   if (!marker) return;
   const now = new Date();
   const t = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const rows = [...document.querySelectorAll('#daylist .row[data-s]')];
-  const span = rows.map(r => ({ s: +r.dataset.s, e: +r.dataset.e, card: r.querySelector('.card') }));
-  if (!span.length || t < span[0].s || t >= span[span.length - 1].e) { marker.hidden = true; return; }
+  const span = [...document.querySelectorAll('#daylist .row[data-s]')]
+    .map(r => ({ s: +r.dataset.s, e: +r.dataset.e, card: r.querySelector('.card') }));
+  if (!span.length) { marker.hidden = true; return; }
+  const first = span[0], last = span[span.length - 1];
   let y = null;
-  for (let i = 0; i < span.length; i++) {
-    const r = span[i];
-    if (t >= r.s && t < r.e) {
-      y = r.card.offsetTop + (t - r.s) / (r.e - r.s) * r.card.offsetHeight;
-      break;
-    }
-    const next = span[i + 1];
-    if (next && t >= r.e && t < next.s) {   // break between two rows
-      const bottom = r.card.offsetTop + r.card.offsetHeight;
-      y = (bottom + next.card.offsetTop) / 2;
-      break;
+  if (t < first.s) y = first.card.offsetTop - 5;
+  else if (t >= last.e) y = last.card.offsetTop + last.card.offsetHeight + 5;
+  else {
+    for (let i = 0; i < span.length - 1; i++) {
+      const r = span[i], next = span[i + 1];
+      if (t >= r.e && t < next.s) {
+        y = (r.card.offsetTop + r.card.offsetHeight + next.card.offsetTop) / 2;
+        break;
+      }
     }
   }
-  if (y === null) { marker.hidden = true; return; }
-  marker.style.transition = animate ? 'top 1.2s ease-in-out' : 'none';
-  marker.style.left = `${span[0].card.offsetLeft - 11}px`;
+  if (y === null) { marker.hidden = true; return; }   // a row is running
+  marker.style.left = `${first.card.offsetLeft - 11}px`;
   marker.style.top = `${y}px`;
   marker.hidden = false;
 }
@@ -271,7 +271,10 @@ function renderDay() {
           <div class="card">${svg(ICON_FORK, 'fork', 20)}<span>Söömine</span>${cur ? '<span class="badge">PRAEGU</span>' : ''}</div></div>`;
       }
       if (r.type === 'free') {
-        return `<div class="row free" data-s="${toMin(r.start)}" data-e="${toMin(r.end)}">${timeHtml(r.start, r.end)}<div class="card"><span>${r.n}. tund · vaba</span></div></div>`;
+        const cur = isNow(r.start, r.end);
+        const side = `<div class="side">${cur ? '<span class="badge">PRAEGU</span>' : ''}<span class="num">${r.n}. tund</span></div>`;
+        return `<div class="row free${cur ? ' now' : ''}" data-s="${toMin(r.start)}" data-e="${toMin(r.end)}">${timeHtml(r.start, r.end)}
+          <div class="card"><div class="lines"><span class="abbr">vaba</span></div>${side}</div></div>`;
       }
       const cur = isNow(r.start, r.end);
       const subj = TT.subjects[r.entries[0].s] || { color: '#eeeeee', icon: null };
@@ -501,8 +504,8 @@ async function init() {
   });
   // Refresh the "PRAEGU" highlight every 30 s (not while editing settings).
   setInterval(() => { if (!showSettings && !drag && !animating) { checkNewDay(); render(); } }, 30000);
-  setInterval(() => { if (!drag && !animating) placeMarker(true); }, 15000);
-  window.addEventListener('resize', () => placeMarker(false));
+  setInterval(() => { if (!drag && !animating) placeMarker(); }, 15000);
+  window.addEventListener('resize', () => placeMarker());
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
