@@ -204,10 +204,12 @@ function expiredBanner(now) {
 }
 function fmtDate(d) { return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; }
 
-function lineHtml(e, withBadge) {
+function lineHtml(e) {
+  const subj = TT.subjects[e.s] || {};
+  const name = subj.name ? `<span class="name">${esc(subj.name)}</span>` : '';
   const teacher = e.g && e.t ? `<span class="teacher">${esc(e.t)}</span>` : '';
-  const badge = withBadge ? '<span class="badge">PRAEGU</span>' : '';
-  return `<div class="line"><span class="abbr">${esc(e.s)}</span>${teacher}${badge}${e.r ? `<span class="room">${esc(e.r)}</span>` : ''}</div>`;
+  const room = e.r ? `<span class="room">${esc(e.r)}</span>` : '';
+  return `<div class="line"><div class="title"><span class="abbr">${esc(e.s)}</span>${teacher}${room}</div>${name}</div>`;
 }
 
 function timeHtml(start, end) {
@@ -237,14 +239,16 @@ function renderDay() {
           <div class="card">${svg(ICON_FORK, 'fork', 20)}<span>Söömine</span>${cur ? '<span class="badge">PRAEGU</span>' : ''}</div></div>`;
       }
       if (r.type === 'free') {
-        return `<div class="row free">${timeHtml(r.start, r.end)}<div class="card"><span class="num">${r.n}</span><span>vaba</span></div></div>`;
+        return `<div class="row free">${timeHtml(r.start, r.end)}<div class="card"><span>${r.n}. tund · vaba</span></div></div>`;
       }
       const cur = isNow(r.start, r.end);
       const subj = TT.subjects[r.entries[0].s] || { color: '#eeeeee', icon: null };
-      const deco = subj.icon && ICONS[subj.icon] ? svg(ICONS[subj.icon], 'deco', 54) : '';
-      const lines = r.entries.map((e, i) => lineHtml(e, cur && i === 0)).join('');
+      const icon = subj.icon && ICONS[subj.icon]
+        ? `<span class="icon-dot">${svg(ICONS[subj.icon], 'subj-icon', 24)}</span>` : '';
+      const lines = r.entries.map(e => lineHtml(e)).join('');
+      const side = `<div class="side">${cur ? '<span class="badge">PRAEGU</span>' : ''}<span class="num">${r.n}. tund</span></div>`;
       return `<div class="row lesson${cur ? ' now' : ''}">${timeHtml(r.start, r.end)}
-        <div class="card" style="background:${esc(subj.color)}">${deco}<span class="num">${r.n}</span><div class="lines">${lines}</div></div></div>`;
+        <div class="card" style="background:${esc(subj.color)}">${icon}<div class="lines">${lines}</div>${side}</div></div>`;
     }).join('');
   }
 

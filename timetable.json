@@ -144,83 +144,83 @@
   ],
   "subjects": {
     "MA": {
-      "color": "#c1ff80",
+      "name": "matemaatika", "color": "#c1ff80",
       "icon": "math"
     },
     "IK": {
-      "color": "#fec1c0",
+      "name": "inglise keel", "color": "#fec1c0",
       "icon": "lang"
     },
     "VK": {
-      "color": "#ffffc1",
+      "name": "vene keel", "color": "#ffffc1",
       "icon": "lang"
     },
     "PK": {
-      "color": "#fe8081",
+      "name": "prantsuse keel", "color": "#fe8081",
       "icon": "lang"
     },
     "SK": {
-      "color": "#f4f478",
+      "name": "saksa keel", "color": "#f4f478",
       "icon": "lang"
     },
     "EK": {
-      "color": "#80c0fe",
+      "name": "eesti keel", "color": "#80c0fe",
       "icon": "pen"
     },
     "KI": {
-      "color": "#80c0fe",
+      "name": "kirjandus", "color": "#80c0fe",
       "icon": "book"
     },
     "GE": {
-      "color": "#e0dac2",
+      "name": "geograafia", "color": "#e0dac2",
       "icon": "globe"
     },
     "LO": {
-      "color": "#80c0c0",
+      "name": "loodusõpetus", "color": "#80c0c0",
       "icon": "leaf"
     },
     "BI": {
-      "color": "#c0c080",
+      "name": "bioloogia", "color": "#c0c080",
       "icon": "cell"
     },
     "AJ": {
-      "color": "#c180ff",
+      "name": "ajalugu", "color": "#c180ff",
       "icon": "hour"
     },
     "KU": {
-      "color": "#f4de95",
+      "name": "kunst", "color": "#f4de95",
       "icon": "brush"
     },
     "MU": {
-      "color": "#e0e0e0",
+      "name": "muusika", "color": "#e0e0e0",
       "icon": "music"
     },
     "LAK": {
-      "color": "#e0e0e0",
+      "name": "lastekoor", "color": "#e0e0e0",
       "icon": "music"
     },
     "KK": {
-      "color": "#c0c0c0",
+      "name": "liikumisõpetus", "color": "#c0c0c0",
       "icon": "ball"
     },
     "TE": {
-      "color": "#d7c7a5",
+      "name": "tehnoloogiaõpetus", "color": "#d7c7a5",
       "icon": "wrench"
     },
     "KT": {
-      "color": "#d7c7a5",
+      "name": "käsitöö ja kodundus", "color": "#d7c7a5",
       "icon": "scissors"
     },
     "CON": {
-      "color": "#ffc0df",
+      "name": "conversation", "color": "#ffc0df",
       "icon": "chat"
     },
     "BrAmK": {
-      "color": "#ffc0df",
+      "name": "Briti-Ameerika kultuur", "color": "#ffc0df",
       "icon": "book"
     },
     "KLJ": {
-      "color": "#d3ffde",
+      "name": "klassijuhatajatund", "color": "#d3ffde",
       "icon": "people"
     }
   },
